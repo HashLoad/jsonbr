@@ -60,12 +60,21 @@ begin
   LYYYY := 0; LMM := 0; LDD := 0; LHH := 0; LMI := 0; LSS := 0; LMS := 0;
   if TryStrToInt(Copy(AValue, 1, 4), LYYYY) and
      TryStrToInt(Copy(AValue, 6, 2), LMM) and
-     TryStrToInt(Copy(AValue, 9, 2), LDD) and
-     TryStrToInt(Copy(AValue, 12, 2), LHH) and
-     TryStrToInt(Copy(AValue, 15, 2), LMI) and
-     TryStrToInt(Copy(AValue, 18, 2), LSS) then
+     TryStrToInt(Copy(AValue, 9, 2), LDD) then
   begin
-    Result := EncodeDateTime(LYYYY, LMM, LDD, LHH, LMI, LSS, LMS);
+    if Length(AValue) = 10 then
+    begin
+      if not TryEncodeDate(LYYYY, LMM, LDD, Result) then
+        Result := 0;
+    end
+    else if TryStrToInt(Copy(AValue, 12, 2), LHH) and
+            TryStrToInt(Copy(AValue, 15, 2), LMI) and
+            TryStrToInt(Copy(AValue, 18, 2), LSS) then
+    begin
+      Result := EncodeDateTime(LYYYY, LMM, LDD, LHH, LMI, LSS, LMS);
+    end
+    else
+      Result := 0;
   end
   else
     Result := 0;
