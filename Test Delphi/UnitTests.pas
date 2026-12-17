@@ -23,12 +23,22 @@ type
     procedure TestObject_Empty;
     [Test]
     procedure TestArray_Empty;
+    [Test]
+    procedure TestIso8601ToDateTime_DateOnly;
+    [Test]
+    procedure TestIso8601ToDateTime_DateTime;
+    [Test]
+    procedure TestIso8601ToDateTime_RoundTripDate;
+    [Test]
+    procedure TestIso8601ToDateTime_Invalid;
   end;
 
 implementation
 
 uses
-  jsonbr;
+  SysUtils,
+  jsonbr,
+  jsonbr.utils;
 
 procedure TTestJSONBr.Setup;
 begin
@@ -113,6 +123,39 @@ begin
              .ToJSON;
 
   Assert.AreEqual(LResult, LJSON, 'Não gerou conforme valor da constante!');
+end;
+
+procedure TTestJSONBr.TestIso8601ToDateTime_DateOnly;
+var
+  LResult: TDateTime;
+begin
+  LResult := Iso8601ToDateTime('2024-03-04', True);
+  Assert.IsTrue(LResult = EncodeDate(2024, 3, 4),
+    'Iso8601ToDateTime("2024-03-04") deveria retornar 04/03/2024, nao 0.');
+end;
+
+procedure TTestJSONBr.TestIso8601ToDateTime_DateTime;
+var
+  LResult: TDateTime;
+begin
+  LResult := Iso8601ToDateTime('2024-03-04T10:20:30', True);
+  Assert.IsTrue(LResult = EncodeDateTime(2024, 3, 4, 10, 20, 30, 0),
+    'Iso8601ToDateTime("2024-03-04T10:20:30") deveria preservar data e hora.');
+end;
+
+procedure TTestJSONBr.TestIso8601ToDateTime_RoundTripDate;
+var
+  LDate: TDateTime;
+begin
+  LDate := EncodeDate(2024, 3, 4);
+  Assert.AreEqual(DateTimeToIso8601(Iso8601ToDateTime(DateTimeToIso8601(LDate, True), True), True),
+    '2024-03-04', 'Round-trip de TDate "2024-03-04" falhou.');
+end;
+
+procedure TTestJSONBr.TestIso8601ToDateTime_Invalid;
+begin
+  Assert.IsTrue(Iso8601ToDateTime('xxx', True) = 0,
+    'Iso8601ToDateTime("xxx") deveria retornar 0.');
 end;
 
 initialization
